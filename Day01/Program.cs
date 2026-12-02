@@ -19,7 +19,10 @@ static void Part1()
         }
     }
 
-    var result = counts.OrderByDescending(x => x.Value).Take(3).Select(i => int.Parse(i.Key)).Aggregate((a, b) => a * b);
+    var result = counts.OrderByDescending(x => x.Value)
+                       .Take(3)
+                       .Select(i => int.Parse(i.Key))
+                       .Aggregate((a, b) => a * b);
 
     var elapsedTime = System.Diagnostics.Stopwatch.GetElapsedTime(startTime);
     Console.WriteLine($"Part 1: {result}");
@@ -44,7 +47,10 @@ static void Part2()
         }
     }
 
-    var result = counts.OrderBy(x => x.Value).Take(3).Select(i => int.Parse(i.Key)).Aggregate((a, b) => a * b);
+    var result = counts.OrderBy(x => x.Value)
+                       .Take(3)
+                       .Select(i => int.Parse(i.Key))
+                       .Aggregate((a, b) => a * b);
 
     var elapsedTime = System.Diagnostics.Stopwatch.GetElapsedTime(startTime);
     Console.WriteLine($"Part 2: {result}");
