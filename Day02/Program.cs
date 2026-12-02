@@ -52,9 +52,40 @@ static void Part2()
     var input = File.ReadAllText("input.txt").Trim();
     var startTime = System.Diagnostics.Stopwatch.GetTimestamp();
 
+    var reds = input.Count(c => c == 'r');
+    var oranges = input.Count(c => c == 'o');
+    var yellows = input.Count(c => c == 'y');
+    var greens = input.Count(c => c == 'g');
+    var blues = input.Count(c => c == 'b');
+    var violets = input.Count(c => c == 'v');
+
+    var distance = 0;
+    distance += reds * 6;
+    distance += ProcessNextInstruction(violets);
+    distance += ProcessNextInstruction(blues);
+    distance += ProcessNextInstruction(greens);
+    distance += ProcessNextInstruction(yellows);
+    distance += ProcessNextInstruction(oranges);
+
     var elapsedTime = System.Diagnostics.Stopwatch.GetElapsedTime(startTime);
-    Console.WriteLine($"Part 2: ");
+    Console.WriteLine($"Part 2: {distance}");
     System.Diagnostics.Debug.WriteLine($"Elapsed time: {elapsedTime}");
+}
+
+static int ProcessNextInstruction(int count)
+{
+    var distance = 0;
+    if (count > 1)
+    {
+        distance += 5;
+        count--;
+        distance += count * 6;
+    }
+    else if (count == 1)
+    {
+        distance += 5;
+    }
+    return distance;
 }
 
 enum Location
