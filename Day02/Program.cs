@@ -60,30 +60,35 @@ static void Part2()
     var violets = input.Count(c => c == 'v');
 
     var distance = 0;
+    int currentLocation = (int)Location.Red;
     distance += reds * 6;
-    distance += ProcessNextInstruction(violets);
-    distance += ProcessNextInstruction(blues);
-    distance += ProcessNextInstruction(greens);
-    distance += ProcessNextInstruction(yellows);
-    distance += ProcessNextInstruction(oranges);
+    distance += ProcessNextInstruction(violets, (int)Location.Violet, ref currentLocation);
+    distance += ProcessNextInstruction(blues, (int)Location.Blue, ref currentLocation);
+    distance += ProcessNextInstruction(greens, (int)Location.Green, ref currentLocation);
+    distance += ProcessNextInstruction(yellows, (int)Location.Yellow, ref currentLocation);
+    distance += ProcessNextInstruction(oranges, (int)Location.Orange, ref currentLocation);
 
     var elapsedTime = System.Diagnostics.Stopwatch.GetElapsedTime(startTime);
     Console.WriteLine($"Part 2: {distance}");
     System.Diagnostics.Debug.WriteLine($"Elapsed time: {elapsedTime}");
 }
 
-static int ProcessNextInstruction(int count)
+static int ProcessNextInstruction(int count, int nextLocation, ref int currentLocation)
 {
     var distance = 0;
+    var nextDistance = nextLocation - currentLocation;
+    if (nextDistance < 1) nextDistance += 6;
     if (count > 1)
     {
-        distance += 5;
+        distance += nextDistance;
         count--;
         distance += count * 6;
+        currentLocation = nextLocation;
     }
     else if (count == 1)
     {
-        distance += 5;
+        distance += nextDistance;
+        currentLocation = nextLocation;
     }
     return distance;
 }
