@@ -68,6 +68,24 @@ static void Part2()
 
     foreach (var tree in trees)
     {
+        for (int i = 1; i < input.Length; i++)
+        {
+            for (int j = 0; j < input.Length; j++)
+            {
+                var topRight = new Point(tree.X + i, tree.Y + j);
+                var bottomLeft = new Point(tree.X - j, tree.Y + i);
+                var bottomRight = new Point(tree.X + i - j, tree.Y + i + j);
+
+                if (topRight.X >= input.Length || topRight.Y >= input.Length ||
+                    bottomLeft.X < 0 || bottomRight.Y >= input.Length ||
+                    bottomRight.X < 0 || bottomRight.X >= input.Length || bottomRight.Y >= input.Length) break;
+
+                if (trees.Contains(topRight) && trees.Contains(bottomLeft) && trees.Contains(bottomRight))
+                {
+                    count++;
+                }
+            }
+        }
     }
 
     var elapsedTime = System.Diagnostics.Stopwatch.GetElapsedTime(startTime);
