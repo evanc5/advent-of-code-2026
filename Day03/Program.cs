@@ -49,8 +49,29 @@ static void Part2()
     var input = File.ReadAllLines("input.txt");
     var startTime = System.Diagnostics.Stopwatch.GetTimestamp();
 
+    var rows = input.Length;
+    var columns = input[0].Length;
+
+    var trees = new HashSet<Point>();
+    var count = 0;
+
+    for (int x = 0; x < columns; x++)
+    {
+        for (int y = 0; y < rows; y++)
+        {
+            if (input[y][x] == '#')
+            {
+                trees.Add(new Point(x, y));
+            }
+        }
+    }
+
+    foreach (var tree in trees)
+    {
+    }
+
     var elapsedTime = System.Diagnostics.Stopwatch.GetElapsedTime(startTime);
-    Console.WriteLine($"Part 2: ");
+    Console.WriteLine($"Part 2: {count}");
     System.Diagnostics.Debug.WriteLine($"Elapsed time: {elapsedTime}");
 }
 
