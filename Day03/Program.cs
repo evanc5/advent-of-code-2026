@@ -30,9 +30,12 @@ static void Part1()
             var offsetX = tree.X + i;
             var offsetY = tree.Y + i;
             if (offsetX >= input.Length || offsetY >= input.Length) break;
-            if (trees.Any(t => t.X == offsetX && t.Y == offsetY) &&
-                trees.Any(t => t.X == offsetX && t.Y == tree.Y) &&
-                trees.Any(t => t.X == tree.X && t.Y == offsetY))
+
+            var topRight = new Point(tree.X + i, tree.Y);
+            var bottomLeft = new Point(tree.X, tree.Y + i);
+            var bottomRight = new Point(tree.X + i, tree.Y + i);
+
+            if (trees.Contains(topRight) && trees.Contains(bottomLeft) && trees.Contains(bottomRight))
             {
                 count++;
             }
