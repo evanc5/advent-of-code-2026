@@ -8,11 +8,13 @@ static void Part1()
 
     int count = 0;
     int unprocessed = 0;
+    var unprocessedLines = new List<string>();
     foreach (var line in input)
     {
         var distinct = line.Distinct().ToArray();
         var hasWildcards = distinct.Contains('?');
         var wildcardCount = line.Count(c => c == '?');
+        var trim = line.Trim('?');
 
         if (distinct.Length == 1 ||
             (distinct.Length == 2 && hasWildcards))
@@ -27,7 +29,6 @@ static void Part1()
             continue;
         }
 
-        var trim = line.Trim('?');
         if (!trim.Contains('?'))
         {
             count += Search(trim);
@@ -62,10 +63,21 @@ static int Search(string input)
     for (int i = 2; i <= input.Length; i++)
     {
         var substring = input[..i];
-        if (Printer(substring, input.Length) == input)
+        var print = Printer(substring, input.Length);
+        if (WildcardEquals(print, input))
         {
             return i;
         }
     }
     throw new Exception("No match found");
+}
+
+static bool WildcardEquals(string a, string b)
+{
+    if (a.Length != b.Length) return false;
+    for (int i = 0; i < a.Length; i++)
+    {
+        if (a[i] != b[i] && a[i] != '?' && b[i] != '?') return false;
+    }
+    return true;
 }
