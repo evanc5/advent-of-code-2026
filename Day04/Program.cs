@@ -14,7 +14,6 @@ static void Part1()
     {
         var distinct = line.Distinct().ToArray();
         var hasWildcards = distinct.Contains('?');
-        var wildcardCount = line.Count(c => c == '?');
         var trim = line.Trim('?');
 
         if (distinct.Length == 1 ||
@@ -43,8 +42,14 @@ static void Part2()
     var input = File.ReadAllText("input.txt").ReplaceLineEndings("");
     var startTime = System.Diagnostics.Stopwatch.GetTimestamp();
 
+    var distinct = input.Distinct().ToArray();
+    var trim = input.Trim('?');
+    int count = 0;
+
+    //count = Search(trim, distinct); - takes too long
+
     var elapsedTime = System.Diagnostics.Stopwatch.GetElapsedTime(startTime);
-    Console.WriteLine($"Part 2: ");
+    Console.WriteLine($"Part 2: {count}");
     System.Diagnostics.Debug.WriteLine($"Elapsed time: {elapsedTime}");
 }
 
@@ -85,12 +90,12 @@ static int Search(string input, char[] candidates)
 
 static string[] FillWildcards(string input, char[] candidates)
 {
-    var wildcardOptions = new List<string> { input };
+    var wildcardOptions = new HashSet<string> { input };
     candidates = [.. candidates.Where(c => c != '?')];
 
     while (wildcardOptions.Any(s => s.Contains('?')))
     {
-        var temp = wildcardOptions.ToArray();
+        var temp = wildcardOptions.ToHashSet();
         foreach (var option in temp)
         {
             wildcardOptions.Remove(option);
