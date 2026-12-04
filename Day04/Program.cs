@@ -1,4 +1,6 @@
-﻿Part1();
+﻿using System.Text;
+
+Part1();
 Part2();
 
 static void Part1()
@@ -7,7 +9,6 @@ static void Part1()
     var startTime = System.Diagnostics.Stopwatch.GetTimestamp();
 
     int count = 0;
-    int unprocessed = 0;
     var unprocessedLines = new List<string>();
     foreach (var line in input)
     {
@@ -31,15 +32,14 @@ static void Part1()
 
         if (!trim.Contains('?'))
         {
-            count += Search(trim);
+            count += Search(trim, distinct);
             continue;
         }
-
-        unprocessed++;
+        count += Search(trim, distinct);
     }
 
     var elapsedTime = System.Diagnostics.Stopwatch.GetElapsedTime(startTime);
-    Console.WriteLine($"Part 1: {unprocessed}");
+    Console.WriteLine($"Part 1: {count}");
     System.Diagnostics.Debug.WriteLine($"Elapsed time: {elapsedTime}");
 }
 
@@ -58,18 +58,60 @@ static string Printer(string sequence, int length)
     return string.Concat(Enumerable.Repeat(sequence, (length / sequence.Length) + 1))[..length];
 }
 
-static int Search(string input)
+static int Search(string input, char[] candidates)
 {
-    for (int i = 2; i <= input.Length; i++)
+    candidates = [.. candidates.Where(c => c != '?')];
+    for (int instructions = 2; instructions <= input.Length; instructions++)
     {
-        var substring = input[..i];
-        var print = Printer(substring, input.Length);
-        if (WildcardEquals(print, input))
+        var substring = input[..instructions];
+        if (substring.Contains('?'))
         {
-            return i;
+            var options = FillWildcards(substring, candidates);
+            foreach (var option in options)
+            {
+                var print = Printer(option, input.Length);
+                if (WildcardEquals(print, input))
+                {
+                    return instructions;
+                }
+            }
+        }
+        else
+        {
+            var print = Printer(substring, input.Length);
+            if (WildcardEquals(print, input))
+            {
+                return instructions;
+            }
         }
     }
     throw new Exception("No match found");
+}
+
+static string[] FillWildcards(string input, char[] candidates)
+{
+    var wildcardOptions = new List<string> { input };
+    candidates = [.. candidates.Where(c => c != '?')];
+
+    while (wildcardOptions.Any(s => s.Contains('?')))
+    {
+        var temp = wildcardOptions.ToArray();
+        foreach (var option in temp)
+        {
+            wildcardOptions.Remove(option);
+            int wildcardIdx = option.IndexOf('?');
+            foreach (var c in candidates)
+            {
+                StringBuilder sb = new(option);
+                sb[wildcardIdx] = c;
+                wildcardOptions.Add(sb.ToString());
+            }
+        }
+    }
+
+    wildcardOptions = [.. wildcardOptions.Where(s => s.Distinct().Count() == candidates.Length)];
+
+    return [.. wildcardOptions];
 }
 
 static bool WildcardEquals(string a, string b)
