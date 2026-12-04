@@ -13,34 +13,24 @@ static void Part1()
         var distinct = line.Distinct().ToArray();
         var hasWildcards = distinct.Contains('?');
         var wildcardCount = line.Count(c => c == '?');
-        var match = false;
+
         if (distinct.Length == 1 ||
             (distinct.Length == 2 && hasWildcards))
         {
             count++;
             continue;
         }
+
         if (distinct.Length == line.Length && !hasWildcards)
         {
             count += distinct.Length;
             continue;
         }
-        if (!hasWildcards)
+
+        var trim = line.Trim('?');
+        if (!trim.Contains('?'))
         {
-            for (int i = 2; i <= line.Length; i++)
-            {
-                var substring = line[..i];
-                if (Printer(substring, line.Length) == line)
-                {
-                    count += i;
-                    match = true;
-                    break;
-                }
-            }
-            if (!match)
-            {
-                throw new Exception("No match found");
-            }
+            count += Search(trim);
             continue;
         }
 
@@ -65,4 +55,17 @@ static void Part2()
 static string Printer(string sequence, int length)
 {
     return string.Concat(Enumerable.Repeat(sequence, (length / sequence.Length) + 1))[..length];
+}
+
+static int Search(string input)
+{
+    for (int i = 2; i <= input.Length; i++)
+    {
+        var substring = input[..i];
+        if (Printer(substring, input.Length) == input)
+        {
+            return i;
+        }
+    }
+    throw new Exception("No match found");
 }
