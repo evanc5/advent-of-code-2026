@@ -30,11 +30,6 @@ static void Part1()
             continue;
         }
 
-        if (!trim.Contains('?'))
-        {
-            count += Search(trim, distinct);
-            continue;
-        }
         count += Search(trim, distinct);
     }
 
@@ -45,7 +40,7 @@ static void Part1()
 
 static void Part2()
 {
-    var input = File.ReadAllLines("input.txt");
+    var input = File.ReadAllText("input.txt").ReplaceLineEndings("");
     var startTime = System.Diagnostics.Stopwatch.GetTimestamp();
 
     var elapsedTime = System.Diagnostics.Stopwatch.GetElapsedTime(startTime);
