@@ -41,11 +41,8 @@ static void Part2()
     var input = File.ReadAllText("input.txt").ReplaceLineEndings("");
     var startTime = System.Diagnostics.Stopwatch.GetTimestamp();
 
-    var distinct = input.Distinct().ToArray();
     var trim = input.Trim('?');
-    int count = 0;
-
-    //count = Search(trim, distinct); - takes too long
+    var count = FindTemplate(trim);
 
     var elapsedTime = System.Diagnostics.Stopwatch.GetElapsedTime(startTime);
     Console.WriteLine($"Part 2: {count}");
