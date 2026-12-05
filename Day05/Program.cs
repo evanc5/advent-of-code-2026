@@ -23,8 +23,34 @@ static void Part1()
         numbers.Add(currentValue);
     }
 
+    foreach (var button1 in buttons)
+    {
+        foreach (var button2 in buttons)
+        {
+            currentValue = 0;
+            currentValue = button1.Press(currentValue);
+            currentValue = button2.Press(currentValue);
+            numbers.Add(currentValue);
+        }
+    }
+
+    foreach (var button1 in buttons)
+    {
+        foreach (var button2 in buttons)
+        {
+            foreach (var button3 in buttons)
+            {
+                currentValue = 0;
+                currentValue = button1.Press(currentValue);
+                currentValue = button2.Press(currentValue);
+                currentValue = button3.Press(currentValue);
+                numbers.Add(currentValue);
+            }
+        }
+    }
+
     var elapsedTime = System.Diagnostics.Stopwatch.GetElapsedTime(startTime);
-    Console.WriteLine($"Part 1: ");
+    Console.WriteLine($"Part 1: {numbers.Sum()}");
     System.Diagnostics.Debug.WriteLine($"Elapsed time: {elapsedTime}");
 }
 
