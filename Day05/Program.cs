@@ -59,7 +59,27 @@ static void Part2()
     var input = File.ReadAllText("input.txt").Trim().Split(' ');
     var startTime = System.Diagnostics.Stopwatch.GetTimestamp();
 
+    var buttons = new List<Button>();
+    foreach (var token in input)
+    {
+        buttons.Add(new Button(token));
+    }
+
+    var processed = new HashSet<int>();
+    var queue = new Queue<int>();
+    queue.Enqueue(0);
+
+    while (queue.Count > 0)
+    {
+        var nextItem = queue.Dequeue();
+        foreach (var button in buttons)
+        {
+            var nextResult = button.Press(nextItem);
+            if (processed.Add(nextResult)) queue.Enqueue(nextResult);
+        }
+    }
+
     var elapsedTime = System.Diagnostics.Stopwatch.GetElapsedTime(startTime);
-    Console.WriteLine($"Part 2: ");
+    Console.WriteLine($"Part 2: {processed.Sum()}");
     System.Diagnostics.Debug.WriteLine($"Elapsed time: {elapsedTime}");
 }
