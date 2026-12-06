@@ -43,27 +43,37 @@ namespace Day05
 
         public int Press(int currentValue)
         {
+            int result;
             switch (ButtonType)
             {
                 case Operation.Append:
-                    return int.Parse($"{currentValue}{A}");
+                    result = int.Parse($"{currentValue}{A}");
+                    break;
                 case Operation.Multiply:
-                    return currentValue * A;
+                    result = currentValue * A;
+                    break;
                 case Operation.Divide:
-                    return currentValue / A;
+                    result = currentValue / A;
+                    break;
                 case Operation.Replace:
                     var replacement = currentValue.ToString().Replace(A.ToString(), B.ToString());
-                    return int.Parse(replacement);
+                    result = int.Parse(replacement);
+                    break;
                 case Operation.Octal:
                     var octal = Convert.ToString(currentValue, 8);
-                    return int.Parse(octal);
+                    result = int.Parse(octal);
+                    break;
                 case Operation.Backspace:
                     var display = currentValue.ToString();
                     if (display.Length <= 1) return 0;
-                    return int.Parse(display[..^1]);
+                    result = int.Parse(display[..^1]);
+                    break;
                 default:
                     throw new InvalidOperationException("Button not initialized");
             }
+
+            if (result > 9999) return currentValue;
+            return result;
         }
     }
 
