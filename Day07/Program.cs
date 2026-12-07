@@ -12,6 +12,7 @@ static void Part1()
     var map = new Dictionary<string, Point>();
     var allKeys = new HashSet<string>();
     var allInstructions = new List<Instruction>();
+    var necessaryPath = new HashSet<string>() { "SHOVEL" };
     Instruction shovelInstruction;
 
     foreach (var line in input)
@@ -22,7 +23,9 @@ static void Part1()
         {
             var split = line.Split(" is at ");
             var coords = split[1].Split(',').Select(int.Parse).ToArray();
-            map.Add(currentKey, new Point(coords[0], coords[1]));
+            var point = new Point(coords[0], coords[1]);
+            allInstructions.Add(new CoordinateInstruction(currentKey, point));
+            map.Add(currentKey, point);
         }
         else if (line.Contains("between"))
         {
@@ -48,6 +51,45 @@ static void Part1()
             }
         }
     }
+
+    bool uncertain = true;
+    var nextChecks = necessaryPath.ToList();
+    while (uncertain)
+    {
+        uncertain = false;
+        var currentChecks = nextChecks.ToArray();
+        nextChecks = [];
+        for (int i = 0; i < currentChecks.Length; i++)
+        {
+            var relevantInstructions = allInstructions.Where(j => j.Key == currentChecks[i]);
+            foreach (var instruction in relevantInstructions)
+            {
+                if (instruction is BetweenInstruction betweenInstruction)
+                {
+                    if (necessaryPath.Add(betweenInstruction.Side1))
+                    {
+                        nextChecks.Add(betweenInstruction.Side1);
+                        uncertain = true;
+                    }
+                    if (necessaryPath.Add(betweenInstruction.Side2))
+                    {
+                        nextChecks.Add(betweenInstruction.Side2);
+                        uncertain = true;
+                    }
+                }
+                else if (instruction is DistanceInstruction distanceInstruction)
+                {
+                    if (necessaryPath.Add(distanceInstruction.TargetKey))
+                    {
+                        nextChecks.Add(distanceInstruction.TargetKey);
+                        uncertain = true;
+                    }
+                }
+            }
+        }
+    }
+
+    var necessaryInstructions = allInstructions.Where(i => necessaryPath.Contains(i.Key));
 
     var elapsedTime = System.Diagnostics.Stopwatch.GetElapsedTime(startTime);
     Console.WriteLine($"Part 1: ");
