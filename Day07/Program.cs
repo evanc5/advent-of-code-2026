@@ -1,4 +1,6 @@
 ﻿using System.Drawing;
+using System.Runtime;
+using System.Xml;
 using Day07;
 
 Part1();
@@ -64,35 +66,77 @@ static void Part1()
             var relevantInstructions = allInstructions.Where(j => j.Key == currentChecks[i]);
             foreach (var instruction in relevantInstructions)
             {
-                if (instruction is BetweenInstruction betweenInstruction)
+                switch (instruction)
                 {
-                    if (necessaryPath.Add(betweenInstruction.Side1))
-                    {
-                        nextChecks.Add(betweenInstruction.Side1);
-                        uncertain = true;
-                    }
-                    if (necessaryPath.Add(betweenInstruction.Side2))
-                    {
-                        nextChecks.Add(betweenInstruction.Side2);
-                        uncertain = true;
-                    }
-                }
-                else if (instruction is DistanceInstruction distanceInstruction)
-                {
-                    if (necessaryPath.Add(distanceInstruction.TargetKey))
-                    {
-                        nextChecks.Add(distanceInstruction.TargetKey);
-                        uncertain = true;
-                    }
+                    case BetweenInstruction betweenInstruction:
+                        if (necessaryPath.Add(betweenInstruction.Side1))
+                        {
+                            nextChecks.Add(betweenInstruction.Side1);
+                            uncertain = true;
+                        }
+                        if (necessaryPath.Add(betweenInstruction.Side2))
+                        {
+                            nextChecks.Add(betweenInstruction.Side2);
+                            uncertain = true;
+                        }
+                        break;
+                    case DistanceInstruction distanceInstruction:
+                        if (necessaryPath.Add(distanceInstruction.TargetKey))
+                        {
+                            nextChecks.Add(distanceInstruction.TargetKey);
+                            uncertain = true;
+                        }
+                        break;
                 }
             }
         }
     }
 
-    var necessaryInstructions = allInstructions.Where(i => necessaryPath.Contains(i.Key));
+    var necessaryInstructions = allInstructions.Where(i => necessaryPath.Contains(i.Key)).ToList();
+
+    while (necessaryInstructions.Any(i => i is not CoordinateInstruction))
+    {
+        var currentPass = necessaryInstructions.Where(i => i is not CoordinateInstruction).ToArray();
+        foreach (var nextInstruction in currentPass)
+        {
+            switch (nextInstruction)
+            {
+                case BetweenInstruction betweenInstruction:
+                    var side1 = necessaryInstructions.Where(i => i.Key == betweenInstruction.Side1);
+                    var side2 = necessaryInstructions.Where(i => i.Key == betweenInstruction.Side2);
+                    if (side1.Any(i => i is CoordinateInstruction) && side2.Any(i => i is CoordinateInstruction))
+                    {
+                        var instruction1 = (CoordinateInstruction)side1.First(i => i is CoordinateInstruction && i.Key == betweenInstruction.Side1);
+                        var instruction2 = (CoordinateInstruction)side2.First(i => i is CoordinateInstruction && i.Key == betweenInstruction.Side2);
+                        var coordinate1 = instruction1.Coordinate;
+                        var coordinate2 = instruction2.Coordinate;
+
+                        var x = (int)Math.Round((coordinate1.X + coordinate2.X) / 2.0);
+                        var y = (int)Math.Round((coordinate1.Y + coordinate2.Y) / 2.0);
+                        var newInstruction = new CoordinateInstruction(nextInstruction.Key, new Point(x, y));
+                        necessaryInstructions.Remove(nextInstruction);
+                        necessaryInstructions.Add(newInstruction);
+                    }
+                    break;
+                case DistanceInstruction distanceInstruction:
+                    var target = necessaryInstructions.Where(i => i.Key == distanceInstruction.TargetKey);
+                    if (target.Any(i => i is CoordinateInstruction))
+                    {
+                        var targetInstruction = (CoordinateInstruction)target.First(i => i is CoordinateInstruction && i.Key == distanceInstruction.TargetKey);
+                        var nextCoordinate = Point.Add(targetInstruction.Coordinate, distanceInstruction.Distance);
+                        var newInstruction = new CoordinateInstruction(nextInstruction.Key, nextCoordinate);
+                        necessaryInstructions.Remove(nextInstruction);
+                        necessaryInstructions.Add(newInstruction);
+                    }
+                    break;
+            }
+        }
+    }
+
+    var result = ((CoordinateInstruction)necessaryInstructions.First(i => i.Key == "SHOVEL")).Coordinate;
 
     var elapsedTime = System.Diagnostics.Stopwatch.GetElapsedTime(startTime);
-    Console.WriteLine($"Part 1: ");
+    Console.WriteLine($"Part 1: {result.X},{result.Y}");
     System.Diagnostics.Debug.WriteLine($"Elapsed time: {elapsedTime}");
 }
 
