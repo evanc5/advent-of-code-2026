@@ -109,26 +109,31 @@ namespace Day06
             return [];
         }
 
-        private List<Tuple<int, int>> FindLines(Light[] corners)
+        private List<List<Light>> FindLines(Light[] corners)
         {
-            List<Tuple<int, int>> lines = [];
-            var currentLayer = AllLights.Values.Where(l => l.Layer == corners[0].Layer);
             var currentNode = corners[0];
-            HashSet<int> visited = [currentNode.ID];
             var currentCorner = currentNode;
 
+            List<List<Light>> lines = [[currentNode]];
+            var currentLine = lines[0];
+
+            HashSet<int> visited = [currentNode.ID];
+
+            var currentLayer = AllLights.Values.Where(l => l.Layer == corners[0].Layer);
             while (currentLayer.Any(l => !visited.Contains(l.ID)))
             {
                 var nextNode = currentNode.Connections.First(l => l.Layer == currentNode.Layer && !visited.Contains(l.ID));
+                currentLine.Add(nextNode);
                 visited.Add(nextNode.ID);
                 if (corners.Contains(nextNode))
                 {
-                    lines.Add(new(nextNode.ID, currentCorner.ID));
+                    lines.Add([nextNode]);
+                    currentLine = lines.Last();
                     currentCorner = nextNode;
                 }
                 currentNode = nextNode;
             }
-            lines.Add(new(currentCorner.ID, corners[0].ID));
+            currentLine.Add(currentCorner);
             return lines;
         }
 
