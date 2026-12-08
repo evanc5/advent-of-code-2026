@@ -11,12 +11,33 @@ static void Part1()
     var input = File.ReadAllLines("input.txt");
     var startTime = System.Diagnostics.Stopwatch.GetTimestamp();
 
-    var map = new Dictionary<string, Point>();
-    var allKeys = new HashSet<string>();
-    var allInstructions = new List<Instruction>();
-    var necessaryPath = new HashSet<string>() { "SHOVEL" };
-    Instruction shovelInstruction;
+    var targetKey = "SHOVEL";
 
+    var allInstructions = GatherInstructions(input);
+    var necessaryPath = BuildNecessaryPath(targetKey, allInstructions);
+    var necessaryInstructions = allInstructions.Where(i => necessaryPath.Contains(i.Key)).ToList();
+    NavigateCriticalPath(necessaryInstructions);
+
+    var result = ((CoordinateInstruction)necessaryInstructions.First(i => i.Key == targetKey)).Coordinate;
+
+    var elapsedTime = System.Diagnostics.Stopwatch.GetElapsedTime(startTime);
+    Console.WriteLine($"Part 1: {result.X},{result.Y}");
+    System.Diagnostics.Debug.WriteLine($"Elapsed time: {elapsedTime}");
+}
+
+static void Part2()
+{
+    var input = File.ReadAllLines("input.txt");
+    var startTime = System.Diagnostics.Stopwatch.GetTimestamp();
+
+    var elapsedTime = System.Diagnostics.Stopwatch.GetElapsedTime(startTime);
+    Console.WriteLine($"Part 2: ");
+    System.Diagnostics.Debug.WriteLine($"Elapsed time: {elapsedTime}");
+}
+
+static IEnumerable<Instruction> GatherInstructions(string[] input)
+{
+    var allInstructions = new List<Instruction>();
     foreach (var line in input)
     {
         var currentKey = line.Split(" is")[0];
@@ -27,7 +48,6 @@ static void Part1()
             var coords = split[1].Split(',').Select(int.Parse).ToArray();
             var point = new Point(coords[0], coords[1]);
             allInstructions.Add(new CoordinateInstruction(currentKey, point));
-            map.Add(currentKey, point);
         }
         else if (line.Contains("between"))
         {
@@ -43,17 +63,17 @@ static void Part1()
             currentInstruction = new DistanceInstruction(currentKey, new Size(distance[0], distance[1]), target);
         }
 
-        allKeys.Add(currentKey);
         if (currentInstruction != null)
         {
             allInstructions.Add(currentInstruction);
-            if (currentKey == "SHOVEL")
-            {
-                shovelInstruction = currentInstruction;
-            }
         }
     }
+    return allInstructions;
+}
 
+static IEnumerable<string> BuildNecessaryPath(string targetKey, IEnumerable<Instruction> allInstructions)
+{
+    var necessaryPath = new HashSet<string>() { targetKey };
     bool uncertain = true;
     var nextChecks = necessaryPath.ToList();
     while (uncertain)
@@ -92,8 +112,11 @@ static void Part1()
         }
     }
 
-    var necessaryInstructions = allInstructions.Where(i => necessaryPath.Contains(i.Key)).ToList();
+    return necessaryPath;
+}
 
+static void NavigateCriticalPath(List<Instruction> necessaryInstructions)
+{
     while (necessaryInstructions.Any(i => i is not CoordinateInstruction))
     {
         var currentPass = necessaryInstructions.Where(i => i is not CoordinateInstruction).ToArray();
@@ -132,20 +155,4 @@ static void Part1()
             }
         }
     }
-
-    var result = ((CoordinateInstruction)necessaryInstructions.First(i => i.Key == "SHOVEL")).Coordinate;
-
-    var elapsedTime = System.Diagnostics.Stopwatch.GetElapsedTime(startTime);
-    Console.WriteLine($"Part 1: {result.X},{result.Y}");
-    System.Diagnostics.Debug.WriteLine($"Elapsed time: {elapsedTime}");
-}
-
-static void Part2()
-{
-    var input = File.ReadAllLines("input.txt");
-    var startTime = System.Diagnostics.Stopwatch.GetTimestamp();
-
-    var elapsedTime = System.Diagnostics.Stopwatch.GetElapsedTime(startTime);
-    Console.WriteLine($"Part 2: ");
-    System.Diagnostics.Debug.WriteLine($"Elapsed time: {elapsedTime}");
 }
