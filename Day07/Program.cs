@@ -28,6 +28,12 @@ static void Part2()
     var input = File.ReadAllLines("input.txt");
     var startTime = System.Diagnostics.Stopwatch.GetTimestamp();
 
+    var targetKey = "X";
+
+    var allInstructions = GatherInstructions(input);
+    var necessaryPath = BuildNecessaryPath(targetKey, allInstructions);
+    var necessaryInstructions = allInstructions.Where(i => necessaryPath.Contains(i.Key)).ToList();
+
     var elapsedTime = System.Diagnostics.Stopwatch.GetElapsedTime(startTime);
     Console.WriteLine($"Part 2: ");
     System.Diagnostics.Debug.WriteLine($"Elapsed time: {elapsedTime}");
