@@ -74,18 +74,8 @@ namespace Day06
             }
         }
 
-        private void RestoreAllConnections()
-        {
-            foreach (var light in AllLights)
-            {
-                light.Value.RestoreConnections();
-            }
-        }
-
         public void BuildMap(Point point1, Point point2, Point point3)
         {
-            FindCenter();
-
             var light1 = AllLights[1];
             var light2 = AllLights[2];
             var light3 = AllLights[3];
@@ -95,7 +85,7 @@ namespace Day06
             Map.Add(point3, light3);
         }
 
-        public IEnumerable<Light> FindCorners(int layer)
+        public Light[] FindCorners(int layer)
         {
             var currentLights = AllLights.ToDictionary();
             if (!currentLights.Values.Any(l => l.Layer != 0))
@@ -105,6 +95,49 @@ namespace Day06
             var currentLayer = currentLights.Values.Where(l => l.Layer == layer);
             var corners = currentLayer.Where(l => !l.Connections.Any(c => c.Layer == layer + 1)).ToArray();
             return corners;
+        }
+
+        public Light[] FindLine(Light light)
+        {
+            var currentLights = AllLights.ToDictionary();
+            if (!currentLights.Values.Any(l => l.Layer != 0))
+            {
+                FindCenter();
+            }
+            var corners = FindCorners(light.Layer);
+            var lines = FindLines(corners);
+            return [];
+        }
+
+        private List<Tuple<int, int>> FindLines(Light[] corners)
+        {
+            List<Tuple<int, int>> lines = [];
+            var currentLayer = AllLights.Values.Where(l => l.Layer == corners[0].Layer);
+            var currentNode = corners[0];
+            HashSet<int> visited = [currentNode.ID];
+            var currentCorner = currentNode;
+
+            while (currentLayer.Any(l => !visited.Contains(l.ID)))
+            {
+                var nextNode = currentNode.Connections.First(l => l.Layer == currentNode.Layer && !visited.Contains(l.ID));
+                visited.Add(nextNode.ID);
+                if (corners.Contains(nextNode))
+                {
+                    lines.Add(new(nextNode.ID, currentCorner.ID));
+                    currentCorner = nextNode;
+                }
+                currentNode = nextNode;
+            }
+            lines.Add(new(currentCorner.ID, corners[0].ID));
+            return lines;
+        }
+
+        private void RestoreAllConnections()
+        {
+            foreach (var light in AllLights)
+            {
+                light.Value.RestoreConnections();
+            }
         }
     }
 

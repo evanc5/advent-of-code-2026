@@ -42,11 +42,15 @@ static void Part2()
 
         lights.AddLight(side1, side2);
     }
+    lights.FindCenter();
 
-    lights.BuildMap(new Point(47, 30), new Point(29, 59), new Point(56, 35));
+    //lights.BuildMap(new Point(47, 30), new Point(29, 59), new Point(56, 35));
+    //light 3 is +9, +5 from light 1 on the same square
+    //light 2 is -18, +29 from light 1 3 layers deeper; -27, +24 from light 3 3 layers deeper
     var corners1 = lights.FindCorners(lights.AllLights[1].Layer);
     var corners2 = lights.FindCorners(lights.AllLights[2].Layer);
     var corners3 = lights.FindCorners(lights.AllLights[3].Layer);
+    var line1 = lights.FindLine(lights.AllLights[1]);
 
     var elapsedTime = System.Diagnostics.Stopwatch.GetElapsedTime(startTime);
     Console.WriteLine($"Part 2: ");
