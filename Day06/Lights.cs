@@ -35,6 +35,9 @@ namespace Day06
                 }
                 currentLight.Connections.Add(connectedLight);
                 connectedLight.Connections.Add(currentLight);
+
+                currentLight.InitialConnections.Add(connectedLight);
+                connectedLight.InitialConnections.Add(currentLight);
             }
         }
 
@@ -76,9 +79,15 @@ namespace Day06
         }
     }
 
-    public readonly struct Light(int id)
+    public struct Light(int id)
     {
         public int ID { get; } = id;
-        public HashSet<Light> Connections { get; } = [];
+        public HashSet<Light> Connections { get; private set; } = [];
+        public HashSet<Light> InitialConnections { get; } = [];
+
+        public void RestoreConnections()
+        {
+            Connections = InitialConnections;
+        }
     }
 }
