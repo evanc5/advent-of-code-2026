@@ -94,6 +94,18 @@ namespace Day06
             Map.Add(point2, light2);
             Map.Add(point3, light3);
         }
+
+        public IEnumerable<Light> FindCorners(int layer)
+        {
+            var currentLights = AllLights.ToDictionary();
+            if (!currentLights.Values.Any(l => l.Layer != 0))
+            {
+                FindCenter();
+            }
+            var currentLayer = currentLights.Values.Where(l => l.Layer == layer);
+            var corners = currentLayer.Where(l => !l.Connections.Any(c => c.Layer == layer + 1)).ToArray();
+            return corners;
+        }
     }
 
     public class Light(int id)

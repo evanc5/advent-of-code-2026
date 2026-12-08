@@ -44,6 +44,9 @@ static void Part2()
     }
 
     lights.BuildMap(new Point(47, 30), new Point(29, 59), new Point(56, 35));
+    var corners1 = lights.FindCorners(lights.AllLights[1].Layer);
+    var corners2 = lights.FindCorners(lights.AllLights[2].Layer);
+    var corners3 = lights.FindCorners(lights.AllLights[3].Layer);
 
     var elapsedTime = System.Diagnostics.Stopwatch.GetElapsedTime(startTime);
     Console.WriteLine($"Part 2: ");
