@@ -43,32 +43,49 @@ namespace Day06
 
         public int FindCenter()
         {
-            while (AllLights.Count > 1)
+            var currentLights = AllLights.ToDictionary();
+            var currentLayer = 0;
+            while (currentLights.Count > 1)
             {
-                DeleteEdge();
+                DeleteEdge(currentLights, currentLayer);
+                currentLayer++;
             }
-            return AllLights.First().Key;
+            RestoreAllConnections();
+            var center = currentLights.First();
+            center.Value.Layer = currentLayer;
+            return center.Key;
         }
 
-        private void DeleteEdge()
+        private static void DeleteEdge(IDictionary<int, Light> currentLights, int currentLayer)
         {
-            var edge = AllLights.Values.Where(l => l.Connections.Count < 4).ToArray();
+            var edge = currentLights.Values.Where(l => l.Connections.Count < 4).ToArray();
 
             for (int i = 0; i < edge.Length; i++)
             {
                 var currentLight = edge[i];
+                currentLight.Layer = currentLayer;
                 var currentConnections = currentLight.Connections.ToArray();
                 for (int j = 0; j < currentConnections.Length; j++)
                 {
                     var connectedLight = currentConnections[j];
                     connectedLight.Connections.Remove(currentLight);
                 }
-                AllLights.Remove(currentLight.ID);
+                currentLights.Remove(currentLight.ID);
+            }
+        }
+
+        private void RestoreAllConnections()
+        {
+            foreach (var light in AllLights)
+            {
+                light.Value.RestoreConnections();
             }
         }
 
         public void BuildMap(Point point1, Point point2, Point point3)
         {
+            FindCenter();
+
             var light1 = AllLights[1];
             var light2 = AllLights[2];
             var light3 = AllLights[3];
@@ -79,15 +96,16 @@ namespace Day06
         }
     }
 
-    public struct Light(int id)
+    public class Light(int id)
     {
         public int ID { get; } = id;
         public HashSet<Light> Connections { get; private set; } = [];
         public HashSet<Light> InitialConnections { get; } = [];
+        public int Layer { get; set; }
 
         public void RestoreConnections()
         {
-            Connections = InitialConnections;
+            Connections = [.. InitialConnections];
         }
     }
 }
