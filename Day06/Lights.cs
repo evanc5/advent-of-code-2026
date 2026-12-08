@@ -106,7 +106,7 @@ namespace Day06
             }
             var corners = FindCorners(light.Layer);
             var lines = FindLines(corners);
-            return [];
+            return [.. lines.First(l => l.Contains(light))];
         }
 
         private List<List<Light>> FindLines(Light[] corners)

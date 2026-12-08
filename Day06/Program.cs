@@ -51,6 +51,8 @@ static void Part2()
     var corners2 = lights.FindCorners(lights.AllLights[2].Layer);
     var corners3 = lights.FindCorners(lights.AllLights[3].Layer);
     var line1 = lights.FindLine(lights.AllLights[1]);
+    var line2 = lights.FindLine(lights.AllLights[2]);
+    var line3 = lights.FindLine(lights.AllLights[3]);
 
     var elapsedTime = System.Diagnostics.Stopwatch.GetElapsedTime(startTime);
     Console.WriteLine($"Part 2: ");
