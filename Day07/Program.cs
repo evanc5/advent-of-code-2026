@@ -1,6 +1,4 @@
 ﻿using System.Drawing;
-using System.Runtime;
-using System.Xml;
 using Day07;
 
 Part1();
