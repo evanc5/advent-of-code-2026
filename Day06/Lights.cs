@@ -8,6 +8,8 @@ namespace Day06
 
         public Dictionary<Point, Light> Map { get; } = [];
 
+        public Light this[int i] => AllLights[i];
+
         public void AddLight(int id, IEnumerable<int> connections)
         {
             Light currentLight;
@@ -88,10 +90,7 @@ namespace Day06
         public Light[] FindCorners(int layer)
         {
             var currentLights = AllLights.ToDictionary();
-            if (!currentLights.Values.Any(l => l.Layer != 0))
-            {
-                FindCenter();
-            }
+            GatherLayers();
             var currentLayer = currentLights.Values.Where(l => l.Layer == layer);
             var corners = currentLayer.Where(l => !l.Connections.Any(c => c.Layer == layer + 1)).ToArray();
             return corners;
@@ -99,12 +98,14 @@ namespace Day06
 
         public Light[] FindLine(Light light)
         {
-            var currentLights = AllLights.ToDictionary();
-            if (!currentLights.Values.Any(l => l.Layer != 0))
-            {
-                FindCenter();
-            }
+            GatherLayers();
             var corners = FindCorners(light.Layer);
+            return FindLine(light, corners);
+        }
+
+        public Light[] FindLine(Light light, Light[] corners)
+        {
+            GatherLayers();
             var lines = FindLines(corners);
             return [.. lines.First(l => l.Contains(light))];
         }
@@ -144,6 +145,28 @@ namespace Day06
                 light.Value.RestoreConnections();
             }
         }
+
+        public Light? FindSharedCorner(Light light1, Light light2)
+        {
+            Light? result = null;
+            GatherLayers();
+            if (light1.Layer == light2.Layer)
+            {
+                var line1 = FindLine(light1);
+                if (line1.Contains(light2)) return null;
+                var line2 = FindLine(light2);
+                result = line1.Intersect(line2).First();
+            }
+            return result;
+        }
+
+        private void GatherLayers()
+        {
+            if (!AllLights.Values.Any(l => l.Layer != 0))
+            {
+                FindCenter();
+            }
+        }
     }
 
     public class Light(int id)
@@ -152,6 +175,7 @@ namespace Day06
         public HashSet<Light> Connections { get; private set; } = [];
         public HashSet<Light> InitialConnections { get; } = [];
         public int Layer { get; set; }
+        public Point Coordinates { get; set; }
 
         public void RestoreConnections()
         {
