@@ -146,6 +146,38 @@ namespace Day06
             return result;
         }
 
+        public void GatherCorners(Light corner)
+        {
+            //assuming bottom right for now
+            GatherInnerCorners(corner, -1, +1);
+            GatherOuterCorners(corner, +1, -1);
+        }
+
+        private void GatherInnerCorners(Light corner, int dx, int dy)
+        {
+            var currentCorner = corner;
+            var currentLayer = corner.Layer;
+            while (currentLayer < AllLights.Values.Max(l => l.Layer))
+            {
+                var nextCorner = currentCorner.Connections.First(l => l.Layer == currentLayer).Connections.FirstOrDefault(l => l.Layer == currentLayer + 1);
+                nextCorner.Coordinates = new Point(currentCorner.Coordinates.X + dx, currentCorner.Coordinates.Y + dy);
+                currentCorner = nextCorner;
+                currentLayer = currentCorner.Layer;
+            }
+        }
+        private static void GatherOuterCorners(Light corner, int dx, int dy)
+        {
+            var currentCorner = corner;
+            var currentLayer = corner.Layer;
+            while (currentLayer > 0)
+            {
+                var nextCorner = currentCorner.Connections.First(l => l.Layer == currentLayer).Connections.FirstOrDefault(l => l.Layer == currentLayer - 1);
+                nextCorner.Coordinates = new Point(currentCorner.Coordinates.X + dx, currentCorner.Coordinates.Y + dy);
+                currentCorner = nextCorner;
+                currentLayer = currentCorner.Layer;
+            }
+        }
+
         private void GatherLayers()
         {
             if (!AllLights.Values.Any(l => l.Layer != 0))
