@@ -6,8 +6,6 @@ namespace Day06
     {
         public Dictionary<int, Light> AllLights { get; } = [];
 
-        public Dictionary<Point, Light> Map { get; } = [];
-
         public Light this[int i] => AllLights[i];
 
         public void AddLight(int id, IEnumerable<int> connections)
@@ -76,22 +74,10 @@ namespace Day06
             }
         }
 
-        public void BuildMap(Point point1, Point point2, Point point3)
-        {
-            var light1 = AllLights[1];
-            var light2 = AllLights[2];
-            var light3 = AllLights[3];
-
-            Map.Add(point1, light1);
-            Map.Add(point2, light2);
-            Map.Add(point3, light3);
-        }
-
         public Light[] FindCorners(int layer)
         {
-            var currentLights = AllLights.ToDictionary();
             GatherLayers();
-            var currentLayer = currentLights.Values.Where(l => l.Layer == layer);
+            var currentLayer = AllLights.Values.Where(l => l.Layer == layer);
             var corners = currentLayer.Where(l => !l.Connections.Any(c => c.Layer == layer + 1)).ToArray();
             return corners;
         }
